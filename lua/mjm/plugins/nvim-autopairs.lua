@@ -8,6 +8,7 @@ return {
 
         npairs.setup({
             check_ts = true,
+            map_c_h = true,
         })
 
         -- Autoclosing angle-brackets for generics

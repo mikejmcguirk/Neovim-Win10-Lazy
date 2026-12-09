@@ -62,14 +62,7 @@ return {
         set("n", "<leader>ff", fzf_lua.resume)
         set("n", "<leader>fb", function()
             local actions = require("fzf-lua").actions
-            fzf_lua.buffers({
-                actions = {
-                    ["ctrl-d"] = {
-                        actions.buf_del,
-                        actions.resume,
-                    },
-                },
-            })
+            fzf_lua.buffers({ actions = { ["ctrl-d"] = { fn = actions.buf_del, reload = true } } })
         end)
 
         set("n", "<leader>fi", function()

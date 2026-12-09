@@ -2,7 +2,6 @@ local api = vim.api
 local fn = vim.fn
 local set = vim.keymap.set
 local uv = vim.uv
-local vimv = vim.v
 
 _G.I_Dedent = "<C-m>"
 
@@ -27,12 +26,15 @@ end, { expr = true })
 
 set("n", "<bs>", "@")
 set("n", "<bs><bs>", "@@")
-set(
-    "x",
-    "<bs>",
-    "mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'",
-    { silent = true, expr = true, desc = ":help v_@-default" }
-)
+set("x", "<bs>", function()
+    local char = fn.getcharstr()
+    local reg = char == vim.keycode("<BS>") and "@" or char
+    if fn.mode() == "V" then
+        return ":normal! @" .. reg .. "<CR>"
+    else
+        return "@" .. reg
+    end
+end, { silent = true, expr = true, desc = ":help v_@-default" })
 
 for _, lhs in ipairs({ "<C-bs>", "<S-bs>" }) do
     set("n", lhs, function()
@@ -40,12 +42,17 @@ for _, lhs in ipairs({ "<C-bs>", "<S-bs>" }) do
         return reg == "" and "" or ("@" .. reg)
     end, { expr = true })
 
-    set(
-        "x",
-        lhs,
-        "mode() ==# 'V' ? ':normal! @<C-R>=reg_recorded()<CR><CR>' : 'Q'",
-        { silent = true, expr = true, desc = ":help v_Q-default" }
-    )
+    -- Credit: Old Nvim defaults.
+    set("x", lhs, function()
+        local reg = fn.reg_recorded()
+        if reg == "" then
+            return ""
+        elseif fn.mode() == "V" then
+            return ":normal! @" .. reg .. "<CR>"
+        else
+            return "@" .. reg
+        end
+    end, { silent = true, expr = true })
 end
 
 -----------------------
@@ -53,11 +60,11 @@ end
 -----------------------
 
 -- set("x", "(", function()
---     require("mjm.mc").rotate_mc(true, vimv.count1)
+--     require("mjm.mc").rotate_mc(true, vim.v.count1)
 -- end)
 --
 -- set("x", ")", function()
---     require("mjm.mc").rotate_mc(false, vimv.count1)
+--     require("mjm.mc").rotate_mc(false, vim.v.count1)
 -- end)
 
 set("n", "q", "<nop>") -- Create multicursor layer.
@@ -72,11 +79,11 @@ set("n", "qQ", function()
 end, { expr = true })
 
 set("n", "qW", function()
-    require("mjm.mc").cwords(true, vimv.count1, { leave = true })
+    require("mjm.mc").cwords(true, vim.v.count1, { leave = true })
 end)
 
 set("n", "qw", function()
-    require("mjm.mc").cwords(false, vimv.count1, { leave = true })
+    require("mjm.mc").cwords(false, vim.v.count1, { leave = true })
 end)
 
 set({ "x" }, "qi", "zq/")
@@ -87,27 +94,27 @@ set({ "n", "x" }, "qf", "q=")
 -- TODO: qh/ql should work in Visual Mode.
 
 set("n", "qh", function()
-    require("mjm.mc").jump(true, vimv.count1, { leave = true })
+    require("mjm.mc").jump(true, vim.v.count1, { leave = true })
 end)
 
 set("n", "qH", function()
-    require("mjm.mc").jump(true, vimv.count1, { leave = false })
+    require("mjm.mc").jump(true, vim.v.count1, { leave = false })
 end)
 
 set("n", "qj", function()
-    require("mjm.mc").vertical(false, vimv.count1)
+    require("mjm.mc").vertical(false, vim.v.count1)
 end)
 
 set("n", "qk", function()
-    require("mjm.mc").vertical(true, vimv.count1)
+    require("mjm.mc").vertical(true, vim.v.count1)
 end)
 
 set("n", "ql", function()
-    require("mjm.mc").jump(false, vimv.count1, { leave = true })
+    require("mjm.mc").jump(false, vim.v.count1, { leave = true })
 end)
 
 set("n", "qL", function()
-    require("mjm.mc").jump(false, vimv.count1, { leave = false })
+    require("mjm.mc").jump(false, vim.v.count1, { leave = false })
 end)
 
 set({ "n", "x" }, "qc", function()
@@ -115,11 +122,11 @@ set({ "n", "x" }, "qc", function()
 end)
 
 set("n", "qN", function()
-    require("mjm.mc").matches(true, vimv.count1)
+    require("mjm.mc").matches(true, vim.v.count1)
 end)
 
 set("n", "qn", function()
-    require("mjm.mc").matches(false, vimv.count1)
+    require("mjm.mc").matches(false, vim.v.count1)
 end)
 
 -------------------
@@ -232,7 +239,7 @@ end)
 set("n", "[t", "gT")
 set("n", "]t", "gt")
 set("n", "<tab>", function()
-    local vcount = vimv.count
+    local vcount = vim.v.count
     local count_tabpages = fn.tabpagenr("$")
     local pos = vcount == 0 and count_tabpages or math.min(vcount, count_tabpages)
     local tmp = require("nvim-tools.buf").temp_buf_create("wipe", false, "nofile", "", false)
@@ -240,24 +247,24 @@ set("n", "<tab>", function()
 end)
 
 set("n", "[T", function()
-    local vcount = vimv.count
+    local vcount = vim.v.count
     if vcount > 0 then
         local count_tabpages = fn.tabpagenr("$")
         local pos = vcount == 0 and count_tabpages or math.min(vcount, count_tabpages)
-        api.nvim_cmd({ cmd = "norm", args = { pos .. "gt" }, bang = true }, {})
+        api.nvim_cmd({ cmd = "norm", args = { pos .. "gt" }, bang = true })
     else
-        api.nvim_cmd({ cmd = "tabrewind" }, {})
+        api.nvim_cmd({ cmd = "tabrewind" })
     end
 end)
 
 set("n", "]T", function()
-    local vcount = vimv.count
+    local vcount = vim.v.count
     if vcount > 0 then
         local count_tabpages = fn.tabpagenr("$")
         local pos = vcount == 0 and count_tabpages or math.min(vcount, count_tabpages)
-        api.nvim_cmd({ cmd = "norm", args = { pos .. "gt" }, bang = true }, {})
+        api.nvim_cmd({ cmd = "norm", args = { pos .. "gt" }, bang = true })
     else
-        api.nvim_cmd({ cmd = "tablast" }, {})
+        api.nvim_cmd({ cmd = "tablast" })
     end
 end)
 
@@ -267,13 +274,13 @@ set("n", "ZT", function()
         return
     end
 
-    local vcount = vimv.count
+    local vcount = vim.v.count
     local args = vcount > 0 and { tostring(vcount) } or nil
     api.nvim_cmd({ cmd = "tabclose", args = args }, {})
 end)
 
 set("n", "ZB", function()
-    local vcount = vimv.count
+    local vcount = vim.v.count
     local args = vcount > 0 and { tostring(vcount) } or nil
     api.nvim_cmd({ cmd = "tabonly", args = args }, {})
 end)
@@ -288,11 +295,11 @@ set({ "n", "x" }, "L", "<cmd>keepjumps norm! L<cr>")
 set({ "n", "x" }, "M", "<cmd>keepjumps norm! M<cr>")
 
 set({ "n", "x" }, "{", function()
-    vim.cmd("keepjumps norm! " .. vimv.count1 .. "{")
+    vim.cmd("keepjumps norm! " .. vim.v.count1 .. "{")
 end)
 
 set({ "n", "x" }, "}", function()
-    vim.cmd("keepjumps norm! " .. vimv.count1 .. "}")
+    vim.cmd("keepjumps norm! " .. vim.v.count1 .. "}")
 end)
 -- LOW: You could scan upwards for the next blank line and only set a mark if it's off the screen.
 -- Avoid setting marks for now since a lot of whitespace is the typical case.
@@ -304,62 +311,30 @@ set({ "n", "x" }, "<C-b>", "m`<C-b>")
 -- WINDOW MANAGEMENT --
 -----------------------
 
--- MAYBE: The built-ins do not map, say <C-w>gf holding ctrl the whole way through. If this
--- becomes a problem here, can adjust
 set("n", "<C-w>ge", "<cmd>fclose!<cr>")
 
-local tmux_cmd_map = { h = "L", j = "D", k = "U", l = "R" }
-
----@param dir string
----@return nil
-local do_tmux_move = function(dir)
-    if os.getenv("TMUX") == nil then
-        return
-    end
-
-    local zoom_cmd = { "tmux", "display-message", "-p", "#{window_zoomed_flag}" }
-    local result = vim.system(zoom_cmd, { text = true }):wait()
-    if (result.code == 0 and result.stdout == "1\n") or result.code == 124 then
-        return
-    end
-
-    local cmd_parts = { "tmux", "select-pane", "-" .. tmux_cmd_map[dir] }
-    vim.system(cmd_parts, { text = true, timeout = 1000 })
-end
-
----@param dir string
----@return nil
-local win_move_tmux = function(dir)
-    local start_win = api.nvim_get_current_win()
-    api.nvim_cmd({ cmd = "wincmd", args = { dir } }, {})
-    if start_win == api.nvim_get_current_win() then
-        do_tmux_move(dir)
-    end
-end
-
 -- See tmux config (mikejmcguirk/dotfiles) for reasoning and how on C-S for this mapping
-for k, _ in pairs(tmux_cmd_map) do
-    set("n", "<C-S-" .. k .. ">", function()
-        win_move_tmux(k)
+for _, m in ipairs({ { "h", "L" }, { "j", "D" }, { "k", "U" }, { "l", "R" } }) do
+    local dir = m[1]
+    set("n", "<C-S-" .. dir .. ">", function()
+        local start_win = api.nvim_get_current_win()
+        api.nvim_cmd({ cmd = "wincmd", args = { dir } })
+        -- Always map this + check tmux because a client can be open in multiple environments.
+        if start_win ~= api.nvim_get_current_win() or os.getenv("TMUX") == nil then
+            return
+        end
+
+        local zoom_cmd = { "tmux", "display-message", "-p", "#{window_zoomed_flag}" }
+        local result = vim.system(zoom_cmd, { text = true }):wait(500)
+        if (result.code == 0 and result.stdout == "1\n") or result.code == 124 then
+            return
+        end
+
+        local cmd_parts = { "tmux", "select-pane", "-" .. m[2] }
+        vim.system(cmd_parts, { text = true, timeout = 500 })
     end)
 end
 
----@param amt string
----@param vert boolean
-local resize_win = function(amt, vert)
-    local wintype = fn.win_gettype(0)
-    if not (wintype == "" or wintype == "quickfix" or wintype == "loclist") then
-        return
-    end
-    local old_spk = api.nvim_get_option_value("spk", { scope = "global" }) ---@type string
-    api.nvim_set_option_value("spk", "topline", { scope = "global" })
-    ---@type vim.api.keyset.cmd
-    local cmd = { cmd = "resize", args = { amt }, mods = { silent = true, vertical = vert } }
-    api.nvim_cmd(cmd, {})
-    api.nvim_set_option_value("spk", old_spk, { scope = "global" })
-end
-
----@type { [1]:string, [2]:string, [3]:boolean }[]
 local resize_maps = {
     { "<M-h>", "-2", true },
     { "<M-j>", "-2", false },
@@ -369,87 +344,34 @@ local resize_maps = {
 
 for _, m in ipairs(resize_maps) do
     set("n", m[1], function()
-        resize_win(m[2], m[3])
+        local wintype = fn.win_gettype(0)
+        if not (wintype == "" or wintype == "quickfix" or wintype == "loclist") then
+            return
+        end
+
+        local old_spk = api.nvim_get_option_value("spk", { scope = "global" }) ---@type string
+        api.nvim_set_option_value("spk", "topline", { scope = "global" })
+        local cmd = { cmd = "resize", args = { m[2] }, mods = { silent = true, vertical = m[3] } }
+        api.nvim_cmd(cmd)
+        api.nvim_set_option_value("spk", old_spk, { scope = "global" })
     end)
 end
 
 for _, map in ipairs({ "<C-w>c", "<C-w><C-c>" }) do
     set("n", map, function()
-        local ntw = require("nvim-tools.win")
-        local cur_win = api.nvim_get_current_win()
-        local cur_buf = api.nvim_win_get_buf(cur_win)
-
-        local ntb = require("nvim-tools.buf")
-        local ok_s, err_s, hl_s = ntb.save(cur_buf)
-        if not ok_s then
-            err_s = err_s or ("Unknown error saving buffer " .. cur_buf)
-            if not string.match(err_s, "Cannot save buftype") then
-                api.nvim_echo({ { err_s, hl_s } }, true, {})
-                return
-            end
+        local win = fn.win_getid(vim.v.count)
+        local buf = api.nvim_win_get_buf(win)
+        if #api.nvim_buf_get_name(buf) > 0 then
+            api.nvim_buf_call(buf, function()
+                api.nvim_cmd({ cmd = "update", mods = { lockmarks = true, silent = true } })
+            end)
         end
 
-        local _, buf_w, err_w, hl_w = ntw.protected_close(cur_win, false)
-        if not buf_w then
-            api.nvim_echo({ { err_w, hl_w } }, false, {})
-            return
+        local ok, err = pcall(api.nvim_win_close, win, false)
+        if not ok then
+            api.nvim_echo({ { err, "ErrorMsg" } }, false, {})
         end
-
-        vim.schedule(function()
-            if #fn.win_findbuf(buf_w) > 0 then
-                return
-            end
-
-            -- FUTURE: Use wipeout when that logic is fixed
-            -- https://github.com/neovim/neovim/pull/33402
-            ---@type vim.api.keyset.buf_delete
-            local buf_del_opts = { force = false, unload = true }
-            local ok_b, err_b, hl_b = ntb.protected_del(buf_w, true, buf_del_opts)
-            if not ok_b and hl_b == "ErrorMsg" then
-                api.nvim_echo({ { err_b, hl_b } }, false, {})
-            end
-        end)
     end)
-end
--- MID: This logic should be used for win/buf closing in a lot of different places, because
--- bwipe closes in all windows and close does not handle the underlying buffer data
--- - Check defaults, such as in Fugitive, to make sure this doesn't have side-effects
-
----------------------
--- CAP MOTION MAPS --
----------------------
-
--- FUTURE: Should be fixed in spec-ops
-
----@type { [1]:string, [2]: string }[]
-local cap_motions = {
-    { "n", "~" },
-    { "n", "guu" },
-    { "n", "guiw" },
-    { "n", "guiW" },
-    { "n", "guil" },
-    { "n", "gual" },
-    { "n", "gUU" },
-    { "n", "gUiw" },
-    { "n", "gUiW" },
-    { "n", "gUil" },
-    { "n", "gUal" },
-    { "n", "g~~" },
-    { "n", "g~iw" },
-    { "n", "g~il" },
-    { "n", "g~al" },
-    { "x", "~" },
-    { "x", "g~" },
-    { "x", "gu" },
-    { "x", "gU" },
-}
-
-for _, m in pairs(cap_motions) do
-    set(m[1], m[2], function()
-        local row, col = unpack(api.nvim_win_get_cursor(0))
-        api.nvim_buf_set_mark(0, "z", row, col, {})
-        return m[2] .. "`z<cmd>delm z<cr>"
-    end, { silent = true, expr = true })
 end
 
 ---------------------------
@@ -485,25 +407,25 @@ map_scroll("<C-d>", "\4zz")
 set("o", "gg", "<esc>")
 set({ "n", "x" }, "go", function()
     -- gg Retains cursor position since I keep startofline off
-    return vimv.count < 1 and "m`gg" or "m`" .. vimv.count1 .. "go"
+    return vim.v.count < 1 and "m`gg" or "m`" .. vim.v.count1 .. "go"
 end, { expr = true })
 
 set("o", "go", function()
-    return vimv.count < 1 and "gg" or "go"
+    return vim.v.count < 1 and "gg" or "go"
 end, { expr = true })
 
 ---@param char "j"|"k"
 ---@param do_pc_mark fun(cur:integer, count1:integer): boolean
 ---@return string
 local function up_down(char, do_pc_mark)
-    if vimv.count == 0 then
+    if vim.v.count == 0 then
         return "g" .. char
     end
 
     local cur = fn.line(".")
-    local count1 = vimv.count1
+    local count1 = vim.v.count1
     if do_pc_mark(cur, count1) then
-        return "m'" .. count1 .. char -- Manually add count because m' eats the implicit one
+        return "m`" .. count1 .. char -- Manually add count because m' eats the implicit one
     else
         return char
     end
@@ -613,10 +535,11 @@ set("n", "g<C-v>", "`[<C-v>`]")
 -- LOW: When doing gv, first check the locations of the '< and '> marks. If gv would take you
 -- past top or botline, set a pcmark wow
 
--- `ze` to deal with default behavior where you type just to the bound of a window, so Nvim
--- scrolls to the next column so you can see what you're typing, but then you exit insert mode,
--- meaning the character no longer can exist, but Neovim still has you scrolled to the side
--- `<right>` for Helix-style insert exit, so `i<C-c>` does not move the cursor, but `a<C-c>` moves
+-- `ze` to handle the following:
+-- - Type to the bound of a window, so Nvim scrolls to the right
+-- - Exit insert mode
+-- - The window remains scrolled to the right to show a character that doesn't exist
+-- `<right>` for Helix-style insert exit. `i<C-c>` does not move the cursor, `a<C-c>` moves
 -- one to the right.
 -- NOTE: This also applies to replace mode, but not single replace char
 set("i", "<C-c>", "<right><esc>ze")
@@ -667,7 +590,7 @@ set("n", "J", function()
 
     local view = fn.winsaveview()
     -- By default, [count]J joins one fewer lines than indicated by the relative line numbers
-    local args = { vimv.count1 + 1 .. "J" }
+    local args = { vim.v.count1 + 1 .. "J" }
     api.nvim_cmd({ cmd = "norm", args = args, bang = true }, {})
     fn.winrestview(view)
 end, { silent = true })
@@ -679,7 +602,7 @@ local function mv_normal(upward)
     end
 
     local dir = upward and "-" or "+"
-    local count = vimv.count1 + (upward and 1 or 0)
+    local count = vim.v.count1 + (upward and 1 or 0)
     local ok_m, err_m = pcall(function()
         vim.cmd("m" .. dir .. count .. " | norm! ==")
     end)
@@ -742,7 +665,7 @@ local function add_blank_visual(up)
 
     local row = up and vrange4[1] or vrange4[3] + 1 ---@type integer
     local new_lines = {} ---@type string[]
-    for _ = 1, vimv.count1 do
+    for _ = 1, vim.v.count1 do
         new_lines[#new_lines + 1] = ""
     end
 
@@ -782,7 +705,7 @@ local visual_move = function(opts)
 
     opts = opts or {}
     -- Get before leaving visual mode
-    local vcount1 = vimv.count1 + (opts.upward and 1 or 0) ---@type integer
+    local vcount1 = vim.v.count1 + (opts.upward and 1 or 0) ---@type integer
     local cmd_start = opts.upward and "silent '<,'>m '<-" or "silent '<,'>m '>+"
     vim.cmd("norm! \27") -- Update '< and '>
 
@@ -839,7 +762,7 @@ local visual_indent = function(lt)
 
     api.nvim_cmd({ cmd = "norm", args = { "\27" }, bang = true }, {})
     local shift = lt and "<" or ">"
-    vim.cmd("silent '<,'> " .. string.rep(shift, vimv.count1))
+    vim.cmd("silent '<,'> " .. string.rep(shift, vim.v.count1))
     api.nvim_cmd({ cmd = "norm", args = { "gv" }, bang = true, mods = { silent = true } }, {})
 
     api.nvim_set_option_value("cursorline", old_cursorline, { scope = "local" })

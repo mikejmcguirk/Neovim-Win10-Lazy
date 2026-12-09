@@ -95,7 +95,7 @@ local blink_opts = {
             return sources
         end,
         per_filetype = {
-            markdown = { "dictionary", "snippets", "buffer", "path" },
+            markdown = { "lsp", "dictionary", "snippets", "buffer", "path" },
             sql = { "dadbod", "buffer", "path" },
             text = { "dictionary", "snippets", "buffer", "path" },
         },
