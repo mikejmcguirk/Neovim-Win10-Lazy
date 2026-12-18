@@ -37,6 +37,7 @@
 VERSION BASED CODE REMOVALS
 
 - [ ] 0.14
+  - [ ] Any sort of version gates for multicursor should be removed, since v0.13 is the earliest supported version.
   - [ ] nvim-tools bcd_get
   - [ ] nvim_create_autocmd: change buffer to buf
   - [ ] nvim-tools win_resize wrapper

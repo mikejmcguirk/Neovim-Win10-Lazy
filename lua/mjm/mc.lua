@@ -152,7 +152,7 @@ end
 ---@param count1 uinteger
 function M.vertical(upward, count1)
     -- TODO: Extremely hacky.
-    if api.nvim__mcursor_cascading() then
+    if vim.v.cascading then
         return false
     end
 
@@ -197,7 +197,7 @@ end
 --- @return boolean Did jump.
 function M.jump(upward, count1, opts)
     -- TODO: Extremely hacky.
-    if api.nvim__mcursor_cascading() then
+    if vim.v.cascading then
         return false
     end
 

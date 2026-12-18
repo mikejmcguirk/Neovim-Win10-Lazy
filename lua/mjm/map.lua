@@ -68,9 +68,10 @@ end
 -- end)
 
 set("n", "q", "<nop>") -- Create multicursor layer.
+set("n", "qr", "<nop>") -- Create multicursor lsp layer.
+
 set("n", "qQ", function()
     local ns = api.nvim_create_namespace("nvim.multicursor")
-    -- Don't make it rain with duplicate cursors if they already exist.
     if #api.nvim_buf_get_extmarks(0, ns, 0, -1, { limit = 1 }) == 0 then
         return "gQ"
     else
@@ -91,15 +92,22 @@ set({ "x" }, "qi", "zq/")
 -- TODO: Use q= for some kind of alignment function
 set({ "n", "x" }, "qf", "q=")
 
--- TODO: qh/ql should work in Visual Mode.
+set({ "n", "x" }, "qh", function()
+    local row, col = vim.pos.cursor(0):to_extmark()
+    local ns = api.nvim_create_namespace("nvim.multicursor")
+    api.nvim_buf_set_extmark(0, ns, row, col, {})
+    return "[C"
+end, { expr = true })
 
-set("n", "qh", function()
-    require("mjm.mc").jump(true, vim.v.count1, { leave = true })
-end)
+set({ "n", "x" }, "ql", function()
+    local row, col = vim.pos.cursor(0):to_extmark()
+    local ns = api.nvim_create_namespace("nvim.multicursor")
+    api.nvim_buf_set_extmark(0, ns, row, col, {})
+    return "]C"
+end, { expr = true })
 
-set("n", "qH", function()
-    require("mjm.mc").jump(true, vim.v.count1, { leave = false })
-end)
+set({ "n", "x" }, "qH", "[C")
+set({ "n", "x" }, "qL", "]C")
 
 set("n", "qj", function()
     require("mjm.mc").vertical(false, vim.v.count1)
@@ -107,14 +115,6 @@ end)
 
 set("n", "qk", function()
     require("mjm.mc").vertical(true, vim.v.count1)
-end)
-
-set("n", "ql", function()
-    require("mjm.mc").jump(false, vim.v.count1, { leave = true })
-end)
-
-set("n", "qL", function()
-    require("mjm.mc").jump(false, vim.v.count1, { leave = false })
 end)
 
 set({ "n", "x" }, "qc", function()

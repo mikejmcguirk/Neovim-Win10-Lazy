@@ -155,7 +155,7 @@ local function set_lsp_maps(ev)
     end
 
     -- workspace/symbol --
-    set("n", "grw", function()
+    set("n", "gr/", function()
         require("fzf-lua").lsp_live_workspace_symbols()
     end, { buf = buf })
 end
