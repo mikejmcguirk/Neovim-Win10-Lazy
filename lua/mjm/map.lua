@@ -217,8 +217,8 @@ set("n", "ZC", "<cmd>lockmarks wqa<cr>")
 
 set("n", "ZU", function()
     local cur_buf = api.nvim_get_current_buf()
-    local ntb = require("nvim-tools.buf")
-    local ntt = require("nvim-tools.table")
+    local ntb = require("nvim-tools._tools_buf")
+    local ntt = require("nvim-tools._tools_table")
     local listed_bufs = ntt.i_keep(api.nvim_list_bufs(), function(buf)
         return buf ~= cur_buf and api.nvim_get_option_value("buflisted", { buf = buf })
     end)
@@ -242,7 +242,8 @@ set("n", "<tab>", function()
     local vcount = vim.v.count
     local count_tabpages = fn.tabpagenr("$")
     local pos = vcount == 0 and count_tabpages or math.min(vcount, count_tabpages)
-    local tmp = require("nvim-tools.buf").temp_buf_create("wipe", false, "nofile", "", false)
+    local tmp =
+        require("nvim-tools._tools_buf").temp_buf_create("wipe", false, "nofile", "", false)
     api.nvim_open_tabpage(tmp, true, { after = pos })
 end)
 
@@ -657,8 +658,8 @@ set("x", "<C-=>", eval_cmd, { noremap = true, silent = true })
 ---@param up? boolean
 ---@return nil
 local function add_blank_visual(up)
-    local vregion = require("nvim-tools.misc").region_from_positions(".", "v", "v", false)
-    local vrange4 = require("nvim-tools.range").from_region(vregion)
+    local vregion = require("nvim-tools._tools_misc").region_from_positions(".", "v", "v", false)
+    local vrange4 = require("nvim-tools._tools_range").from_region(vregion)
     if not vrange4 then
         return
     end

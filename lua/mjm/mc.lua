@@ -13,7 +13,7 @@ local M = {}
 ---@param mc_marks vim.api.keyset.get_extmark_item[]
 ---@return [uinteger, uinteger][] 0,0 indexed. Row, col, extmark id.
 local function map_mc_marks_keep_oob(mc_marks)
-    return require("nvim-tools.table").i_filter_map_to(mc_marks, function(mc)
+    return require("nvim-tools._tools_table").i_filter_map_to(mc_marks, function(mc)
         return { mc[2], mc[3] }
     end)
 end
@@ -23,7 +23,7 @@ end
 ---@return [uinteger, uinteger][] 0,0 indexed. Row, col, extmark id.
 local function map_mc_marks_discard_oob(buf, mc_marks)
     local buf_lines = api.nvim_buf_line_count(buf)
-    local ntt = require("nvim-tools.table")
+    local ntt = require("nvim-tools._tools_table")
     ---@diagnostic disable-next-line: return-type-mismatch
     return ntt.i_filter_map_ctx_to(mc_marks, buf_lines, function(lines, mc)
         local row = mc[2]
@@ -54,7 +54,7 @@ end
 ---@return [uinteger, uinteger][], [uinteger, uinteger]
 ---Both 0,0 indexed
 local function mc_get(buf, opts)
-    opts = opts ~= nil and require("nvim-tools.table").deepcopy(opts) or {}
+    opts = opts ~= nil and require("nvim-tools._tools_table").deepcopy(opts) or {}
     vim.validate("opts.insert_main", opts.insert_main, "boolean", true)
     vim.validate("opts.keep_oob", opts.keep_oob, "boolean", true)
 
@@ -65,7 +65,7 @@ local function mc_get(buf, opts)
     end
 
     local mc_positions = map_mc_marks(buf, mc_marks, opts.keep_oob)
-    local main = require("nvim-tools.pos").mark_to_ext_pos(api.nvim_win_get_cursor(0))
+    local main = require("nvim-tools._tools_pos").mark_to_ext_pos(api.nvim_win_get_cursor(0))
     return mc_positions, main
 end
 
@@ -76,7 +76,7 @@ end
 ---@param wrap boolean
 ---@return uinteger, uinteger Jump idx, start idx
 local function jump_find_idx(mc_positions, curpos_ext, upward, count1, wrap)
-    local ntp = require("nvim-tools.pos")
+    local ntp = require("nvim-tools._tools_pos")
     local idx_start = vim.list.bisect(mc_positions, curpos_ext, {
         key = function(pos)
             return ntp.bit_pack_pos(pos)
@@ -85,7 +85,7 @@ local function jump_find_idx(mc_positions, curpos_ext, upward, count1, wrap)
 
     if upward then
         if wrap then
-            local ntm = require("nvim-tools.math")
+            local ntm = require("nvim-tools._tools_math")
             return ntm.wrapping_sub(idx_start, count1, 1, #mc_positions), idx_start
         else
             ---@diagnostic disable-next-line: return-type-mismatch
@@ -101,7 +101,7 @@ local function jump_find_idx(mc_positions, curpos_ext, upward, count1, wrap)
         end
 
         if wrap then
-            local ntm = require("nvim-tools.math")
+            local ntm = require("nvim-tools._tools_math")
             return ntm.wrapping_add(idx_start, count1, 1, #mc_positions), idx_start
         else
             return math.min(idx_start + count1, #mc_positions), idx_start
@@ -138,7 +138,7 @@ end
 ---@param leave boolean
 local function main_cursor_move(cur_pos, dest_pos, leave)
     api.nvim_cmd({ cmd = "norm", args = { "m'" }, bang = true })
-    local ntp = require("nvim-tools.pos")
+    local ntp = require("nvim-tools._tools_pos")
     if leave then
         api.nvim_mcursor(0, ntp.ext_to_mark_pos(cur_pos))
     end
@@ -165,7 +165,7 @@ function M.vertical(upward, count1)
         return
     end
 
-    local dest_pos = require("nvim-tools.table").i_copy(cur_pos)
+    local dest_pos = require("nvim-tools._tools_table").i_copy(cur_pos)
     local step = upward and -1 or 1
     local start = dest_pos[1] + step
     local stop = upward and 2 or (line_count - 1)
@@ -183,7 +183,7 @@ function M.vertical(upward, count1)
     end
 
     dest_pos[1] = dest_row
-    local ntp = require("nvim-tools.pos")
+    local ntp = require("nvim-tools._tools_pos")
     ntp.mark_to_ext_pos(cur_pos)
     ntp.mark_to_ext_pos(dest_pos)
     main_cursor_move(cur_pos, dest_pos, true)
@@ -201,10 +201,10 @@ function M.jump(upward, count1, opts)
         return false
     end
 
-    opts = opts ~= nil and require("nvim-tools.table").deepcopy(opts) or {}
+    opts = opts ~= nil and require("nvim-tools._tools_table").deepcopy(opts) or {}
     vim.validate("opts", opts, "table")
     vim.validate("upward", upward, "boolean")
-    vim.validate("count1", count1, require("nvim-tools.types").is_count1)
+    vim.validate("count1", count1, require("nvim-tools._tools_types").is_count1)
 
     local buf = api.nvim_get_current_buf()
     local mc_positions, cur_pos_ext = mc_get(buf)
@@ -229,7 +229,7 @@ end
 ---@param buf uinteger
 ---@return boolean
 local function range_contains_mcursor(range, buf)
-    local ntr = require("nvim-tools.range")
+    local ntr = require("nvim-tools._tools_range")
     local range_ext = ntr.ext_from_api(range)
 
     local ns_mc = api.nvim_create_namespace("nvim.multicursor")
@@ -249,7 +249,7 @@ end
 ---@param pattern string
 ---@param offset uinteger
 local function add_mcursor_at_text(pos, buf, pattern, offset)
-    local ntb = require("nvim-tools.buf")
+    local ntb = require("nvim-tools._tools_buf")
     local cword_range = ntb.line_match_under_cursor(pos, buf, pattern)
     if cword_range == nil then
         local msg = "Invalid pos: " .. vim.inspect(pos)
@@ -260,7 +260,7 @@ local function add_mcursor_at_text(pos, buf, pattern, offset)
     if not range_contains_mcursor(cword_range, buf) then
         local mark_pos = { cword_range[1], cword_range[2] }
         mark_pos[2] = mark_pos[2] + offset
-        api.nvim_mcursor(buf, require("nvim-tools.pos").ext_to_mark_pos(mark_pos))
+        api.nvim_mcursor(buf, require("nvim-tools._tools_pos").ext_to_mark_pos(mark_pos))
     end
 end
 
@@ -341,14 +341,14 @@ function M.cwords(upward, count1, opts)
         return false
     end
 
-    opts = opts ~= nil and require("nvim-tools.table").deepcopy(opts) or {}
+    opts = opts ~= nil and require("nvim-tools._tools_table").deepcopy(opts) or {}
     vim.validate("opts", opts, "table")
     vim.validate("upward", upward, "boolean")
-    vim.validate("count1", count1, require("nvim-tools.types").is_count1)
+    vim.validate("count1", count1, require("nvim-tools._tools_types").is_count1)
 
-    local cur_pos_ext = require("nvim-tools.win").cursor_ext_get(0)
+    local cur_pos_ext = require("nvim-tools._tools_win").cursor_ext_get(0)
     local buf = api.nvim_get_current_buf()
-    local ntb = require("nvim-tools.buf")
+    local ntb = require("nvim-tools._tools_buf")
     local cword_range = ntb.line_match_under_cursor(cur_pos_ext, buf, "\\k\\+")
     if cword_range == nil then
         api.nvim_echo({ { "Cursor is not on a cword" } }, false, {})
@@ -399,10 +399,10 @@ function M.matches(upward, count1, opts)
         return false
     end
 
-    opts = opts ~= nil and require("nvim-tools.table").deepcopy(opts) or {}
+    opts = opts ~= nil and require("nvim-tools._tools_table").deepcopy(opts) or {}
     vim.validate("opts", opts, "table")
     vim.validate("upward", upward, "boolean")
-    vim.validate("count1", count1, require("nvim-tools.types").is_count1)
+    vim.validate("count1", count1, require("nvim-tools._tools_types").is_count1)
 
     local reg_text = fn.getreg("/")
     ---@cast reg_text string
@@ -418,9 +418,9 @@ function M.matches(upward, count1, opts)
         return
     end
 
-    local cur_pos_ext = require("nvim-tools.win").cursor_ext_get(0)
+    local cur_pos_ext = require("nvim-tools._tools_win").cursor_ext_get(0)
     local buf = api.nvim_get_current_buf()
-    local ntb = require("nvim-tools.buf")
+    local ntb = require("nvim-tools._tools_buf")
     local cursor_range = ntb.line_match_under_cursor(cur_pos_ext, buf, reg_text)
     local offset = 0 ---@type uinteger
     local on_match = cursor_range ~= nil
@@ -443,11 +443,11 @@ end
 local function mc_visuals_get(buf)
     local ns_vis = api.nvim_create_namespace("nvim.multicursor.visual")
     local extmarks = api.nvim_buf_get_extmarks(buf, ns_vis, 0, -1, { details = true })
-    local ntt = require("nvim-tools.table")
-    local ntr = require("nvim-tools.range")
+    local ntt = require("nvim-tools._tools_table")
+    local ntr = require("nvim-tools._tools_range")
     local converted = ntt.i_filter_map_to(extmarks, ntr.api_from_extmark)
 
-    local ntm = require("nvim-tools.misc")
+    local ntm = require("nvim-tools._tools_misc")
     local vregion = ntm.region_from_positions(".", "v", "v")
     local vrange = ntr.from_region(vregion)
     if api.nvim_get_option_value("sel", { scope = "global" }) ~= "exclusive" then
@@ -468,17 +468,17 @@ function M.rotate_mc(upward, count1)
     end
 
     vim.validate("upward", upward, "boolean")
-    vim.validate("count1", count1, require("nvim-tools.types").is_count1)
+    vim.validate("count1", count1, require("nvim-tools._tools_types").is_count1)
 
     local buf = api.nvim_get_current_buf()
     local converted, vrange = mc_visuals_get(buf)
-    local ntr = require("nvim-tools.range")
+    local ntr = require("nvim-tools._tools_range")
     local at = ntr.ranges_bisect(converted, vrange)
     if ntr.cmp_(converted[at], vrange) ~= 0 then
         table.insert(converted, at, vrange)
     end
 
-    local ntt = require("nvim-tools.table")
+    local ntt = require("nvim-tools._tools_table")
     ---@diagnostic disable-next-line: assign-type-mismatch
     local texts = ntt.i_filter_map_ctx_to(converted, buf, function(b, r)
         return api.nvim_buf_get_text(b, r[1], r[2], r[3], r[4])

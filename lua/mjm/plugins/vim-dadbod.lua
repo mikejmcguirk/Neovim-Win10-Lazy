@@ -11,7 +11,7 @@ return {
             -- - Do not set scratchbuf == true in nvim_create_buf
             -- - Setting buftype to nofile also seems to create the [Scratch] labeling
             -- DBUI query buffers must be saveable (buftype cannot be nofile).
-            local ntb = require("nvim-tools.buf")
+            local ntb = require("nvim-tools._tools_buf")
             local db_buf = ntb.temp_buf_create("hide", true, "", "", false)
             local db_opt = { buf = db_buf }
             api.nvim_set_option_value("bufhidden", "wipe", db_opt)

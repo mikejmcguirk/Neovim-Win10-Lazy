@@ -60,7 +60,7 @@ if
     not (
         vim.v.startreason == "normal"
         and api.nvim_buf_is_valid(1)
-        and require("nvim-tools.buf").is_empty_noname(1)
+        and require("nvim-tools._tools_buf").is_empty_noname(1)
     )
 then
     return
@@ -75,7 +75,7 @@ api.nvim_create_autocmd("BufHidden", {
         -- not *un*-intended, but I have seen treesitter fail to properly attach to the next
         -- buffer if this is not scheduled.
         vim.schedule(function()
-            local ntb = require("nvim-tools.buf")
+            local ntb = require("nvim-tools._tools_buf")
             if ntb.is_empty_noname(1) and #vim.call("win_findbuf", 1) == 0 then
                 ntb.protected_del(1, true, { force = true })
             end

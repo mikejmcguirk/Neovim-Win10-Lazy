@@ -51,7 +51,7 @@ return {
                 set("n", "<leader>hr", gitsigns.reset_hunk, buf_opt)
                 set("n", "<leader>hS", gitsigns.stage_buffer, buf_opt)
                 set("n", "<leader>hR", function()
-                    local ntu = require("nvim-tools.ui")
+                    local ntu = require("nvim-tools._tools_ui")
                     local ok, input = ntu.input({ prompt = "Reset buffer? [y/n]: " })
                     if not ok then
                         local err = input or "Unknown error getting input"

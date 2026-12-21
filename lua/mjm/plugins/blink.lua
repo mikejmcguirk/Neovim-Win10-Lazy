@@ -88,7 +88,7 @@ local blink_opts = {
     sources = {
         default = function()
             local sources = { "lsp", "snippets", "buffer", "path" }
-            if require("nvim-tools.treesitter").is_in_node({ "comment" }, true) then
+            if require("nvim-tools._tools_treesitter").is_in_node({ "comment" }, true) then
                 sources[#sources + 1] = "dictionary"
             end
 
@@ -105,7 +105,7 @@ local blink_opts = {
                 opts = {
                     get_bufnrs = function()
                         local bufs = api.nvim_list_bufs()
-                        require("nvim-tools.table").i_keep(bufs, function(buf)
+                        require("nvim-tools._tools_table").i_keep(bufs, function(buf)
                             local loaded = api.nvim_buf_is_loaded(buf)
                             local bt = api.nvim_get_option_value("bt", { buf = buf })
                             return loaded and (bt == "" or bt == "help")
@@ -119,9 +119,9 @@ local blink_opts = {
                     local prose_ft = { "text", "markdown" } ---@type string[]
                     ---@type string
                     local ft = api.nvim_get_option_value("filetype", { buf = 0 })
-                    local ntt = require("nvim-tools.table")
+                    local ntt = require("nvim-tools._tools_table")
                     local is_prose = ntt.i_includes(prose_ft, ft)
-                        or require("nvim-tools.treesitter").is_in_node({ "comment" }, true)
+                        or require("nvim-tools._tools_treesitter").is_in_node({ "comment" }, true)
                     if not is_prose then
                         return items
                     end

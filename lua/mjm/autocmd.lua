@@ -25,7 +25,7 @@ api.nvim_create_autocmd("BufWinEnter", {
             return
         end
 
-        require("nvim-tools.win").protected_set_cursor(win, mark)
+        require("nvim-tools._tools_win").protected_set_cursor(win, mark)
         api.nvim_win_call(win, function()
             api.nvim_cmd({ cmd = "norm", args = { "zz" }, bang = true }, {})
         end)

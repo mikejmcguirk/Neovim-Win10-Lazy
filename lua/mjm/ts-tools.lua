@@ -22,14 +22,14 @@ end)
 
 ---@param file string
 local function open_file_in_vsplit(file)
-    local ntb = require("nvim-tools.buf")
+    local ntb = require("nvim-tools._tools_buf")
     local bufnr = ntb.bufname_to_bufnr(file)
     if bufnr == 0 then
         api.nvim_echo({ { "Could not create bufnr for " .. file, "ErrorMsg" } }, true, {})
         return
     end
 
-    local create_split = require("nvim-tools.win").create_split
+    local create_split = require("nvim-tools._tools_win").create_split
     local win = create_split(0, bufnr, true, "vsplit")
     api.nvim_set_current_win(win)
     vim.cmd("norm! zv")

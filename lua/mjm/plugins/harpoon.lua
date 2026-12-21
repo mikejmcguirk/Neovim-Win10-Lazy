@@ -23,7 +23,7 @@ local function setup_harpoon()
                     return
                 end
 
-                local ntb = require("nvim-tools.buf")
+                local ntb = require("nvim-tools._tools_buf")
                 local bufname = list_item.value
                 local bufnr = ntb.bufname_to_bufnr(bufname)
                 if bufnr == 0 then

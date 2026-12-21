@@ -121,7 +121,7 @@ api.nvim_create_autocmd("DiagnosticChanged", {
             return
         end
 
-        local ntt = require("nvim-tools.table")
+        local ntt = require("nvim-tools._tools_table")
         local init = { 0, 0, 0, 0 }
         local counts = ntt.i_fold(ev.data.diagnostics, init, function(acc, d)
             local severity = d.severity
@@ -271,7 +271,7 @@ api.nvim_create_autocmd("OptionSet", {
             return
         end
 
-        if not require("nvim-tools.table").i_includes(watched, match) then
+        if not require("nvim-tools._tools_table").i_includes(watched, match) then
             return
         end
 

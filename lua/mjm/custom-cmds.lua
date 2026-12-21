@@ -82,7 +82,7 @@ local function del_cur_buf_from_disk(cargs)
             return
         end
 
-        require("nvim-tools.buf").protected_del(buf, false, { force = cargs.bang })
+        require("nvim-tools._tools_buf").protected_del(buf, false, { force = cargs.bang })
     end
 
     ut.harpoon_rm_buf({ bufname = bufname })

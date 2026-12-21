@@ -6,7 +6,7 @@ local function commit(all, msg)
     local args = "commit" .. (all and " -a" or "")
     if msg then
         local prompt = "Commit message" .. (all and " (ALL)" or "") .. ": "
-        local ok, result = require("nvim-tools.ui").input({ prompt = prompt })
+        local ok, result = require("nvim-tools._tools_ui").input({ prompt = prompt })
         if not ok then
             local chunks = { (result or "Unknown error getting input"), "ErrorMsg" }
             api.nvim_echo({ chunks }, true, { err = true })
@@ -77,7 +77,7 @@ local function setup_fugitive()
     end)
 
     set("n", "<leader>gR", function()
-        local ntu = require("nvim-tools.ui")
+        local ntu = require("nvim-tools._tools_ui")
         ---@type boolean, string
         local ok, input = ntu.input({ prompt = "reset --soft HEAD~1 ? [y/n]: " })
         if not ok then
