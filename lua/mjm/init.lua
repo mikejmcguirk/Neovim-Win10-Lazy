@@ -60,7 +60,8 @@ if
     not (
         vim.v.startreason == "normal"
         and api.nvim_buf_is_valid(1)
-        and require("nvim-tools._tools_buf").is_empty_noname(1)
+        and require("nvim-tools._tools_buf").is_empty(1)
+        and #api.nvim_buf_get_name(1) == 0
     )
 then
     return
@@ -76,7 +77,11 @@ api.nvim_create_autocmd("BufHidden", {
         -- buffer if this is not scheduled.
         vim.schedule(function()
             local ntb = require("nvim-tools._tools_buf")
-            if ntb.is_empty_noname(1) and #vim.call("win_findbuf", 1) == 0 then
+            if
+                ntb.is_empty(1)
+                and #api.nvim_buf_get_name(1) == 0
+                and #vim.call("win_findbuf", 1) == 0
+            then
                 ntb.protected_del(1, true, { force = true })
             end
         end)

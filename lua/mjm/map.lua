@@ -217,14 +217,19 @@ set("n", "ZC", "<cmd>lockmarks wqa<cr>")
 
 set("n", "ZU", function()
     local cur_buf = api.nvim_get_current_buf()
-    local ntb = require("nvim-tools._tools_buf")
     local ntt = require("nvim-tools._tools_table")
     local listed_bufs = ntt.i_keep(api.nvim_list_bufs(), function(buf)
         return buf ~= cur_buf and api.nvim_get_option_value("buflisted", { buf = buf })
     end)
 
     for _, buf in ipairs(listed_bufs) do
-        local ok, _, _ = ntb.save(buf)
+        local ok = api.nvim_buf_is_valid(buf)
+            and #api.nvim_buf_get_name(buf) > 0
+            and pcall(function()
+                api.nvim_buf_call(buf, function()
+                    vim.cmd("silent update")
+                end)
+            end)
         if ok and #vim.call("win_findbuf", buf) == 0 then
             api.nvim_set_option_value("buflisted", false, { buf = buf })
             api.nvim_buf_delete(buf, { unload = true })

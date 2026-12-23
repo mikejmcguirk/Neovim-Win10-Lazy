@@ -23,9 +23,8 @@ local function setup_harpoon()
                     return
                 end
 
-                local ntb = require("nvim-tools._tools_buf")
                 local bufname = list_item.value
-                local bufnr = ntb.bufname_to_bufnr(bufname)
+                local bufnr = vim.fn.bufadd(vim.fs.normalize(vim.fn.fnamemodify(bufname, ":p")))
                 if bufnr == 0 then
                     local msg = "Unable to add bufnr for " .. bufname
                     api.nvim_echo({ { msg, "ErrorMsg" } }, true, {})

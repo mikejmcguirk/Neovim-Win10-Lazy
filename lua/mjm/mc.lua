@@ -25,9 +25,9 @@ local function map_mc_marks_discard_oob(buf, mc_marks)
     local buf_lines = api.nvim_buf_line_count(buf)
     local ntt = require("nvim-tools._tools_table")
     ---@diagnostic disable-next-line: return-type-mismatch
-    return ntt.i_filter_map_ctx_to(mc_marks, buf_lines, function(lines, mc)
+    return ntt.i_filter_map_to(mc_marks, function(mc)
         local row = mc[2]
-        if row < lines then
+        if row < buf_lines then
             return { mc[2], mc[3] }
         end
     end)
@@ -480,8 +480,8 @@ function M.rotate_mc(upward, count1)
 
     local ntt = require("nvim-tools._tools_table")
     ---@diagnostic disable-next-line: assign-type-mismatch
-    local texts = ntt.i_filter_map_ctx_to(converted, buf, function(b, r)
-        return api.nvim_buf_get_text(b, r[1], r[2], r[3], r[4])
+    local texts = ntt.i_filter_map_to(converted, function(r)
+        return api.nvim_buf_get_text(buf, r[1], r[2], r[3], r[4])
     end)
 
     ntt.i_rotate(texts, count1, upward and -1 or 1)

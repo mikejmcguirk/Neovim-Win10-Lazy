@@ -22,8 +22,7 @@ end)
 
 ---@param file string
 local function open_file_in_vsplit(file)
-    local ntb = require("nvim-tools._tools_buf")
-    local bufnr = ntb.bufname_to_bufnr(file)
+    local bufnr = vim.fn.bufadd(vim.fs.normalize(vim.fn.fnamemodify(file, ":p")))
     if bufnr == 0 then
         api.nvim_echo({ { "Could not create bufnr for " .. file, "ErrorMsg" } }, true, {})
         return
