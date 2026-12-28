@@ -295,7 +295,8 @@ end)
 -- MARK: Jump Corrections --
 ----------------------------
 
-set({ "n", "x" }, "%", "<cmd>keepjumps norm! %<cr>")
+-- LOW: Goofy now because this uses a lua cmd to set the mark.
+-- set({ "n", "x" }, "%", "<cmd>keepjumps norm! <Plug>(MatchitNormalForward)<cr>")
 set({ "n", "x" }, "H", "<cmd>keepjumps norm! H<cr>")
 set({ "n", "x" }, "L", "<cmd>keepjumps norm! L<cr>")
 set({ "n", "x" }, "M", "<cmd>keepjumps norm! M<cr>")
@@ -638,9 +639,10 @@ set("n", "];", "g,")
 -- NORMAL g LAYER --
 --------------------
 
+-- LOW: Find a new map for this, because g% is used for reverse matchit navigation.
 -- LOW: Make a map of this in visual mode that uses the same syntax but without %
 -- Credit ThePrimeagen
-set("n", "g%", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]])
+-- set("n", "g%", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]])
 
 -- set("n", "g?", "<nop>")
 

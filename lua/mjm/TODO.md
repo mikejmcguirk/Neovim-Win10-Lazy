@@ -52,8 +52,6 @@
   * Starting it fresh each time is acceptable
 - [ ] Is the new `scrolloffpad` option useful for my use case?
 - [ ] https://github.com/neovim/neovim/commit/7fff439395215001ab74a96cc3df3d1b6d795177 - Does this make Nvim's built-in completion featureful enough to replace nvim-cmp?
-- [ ] Archived, but an nvim matchparen implementation - https://github.com/utilyre/sentiment.nvim
-  - Do I just rewrite the core matchparen in Lua then expand upon it for my own purposes? The matchup.vim plugin creates issues
 - [ ] https://github.com/ergodice/statuscol-oil.nvim
 - [ ] https://github.com/neovim/neovim/pull/42351 - This might fix some of the goofy option set stuff I've noticed
 - [ ] fzf-lua's `fzf3` background highlight might be useful for the "second visual selection"
