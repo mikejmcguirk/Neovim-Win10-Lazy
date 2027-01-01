@@ -10,6 +10,14 @@ _G.I_Dedent = "<C-m>"
 -- set({ "n", "x", "o" }, "_", "g_")
 -- set({ "n", "x", "o" }, "g_", "g<end>")
 
+---------------
+-- MARK: Top --
+---------------
+
+set({ "n", "x" }, "~", function()
+    return "mz" .. vim.v.count1 .. "~`z"
+end, { expr = true })
+
 ------------------
 -- MARK: Macros --
 ------------------
